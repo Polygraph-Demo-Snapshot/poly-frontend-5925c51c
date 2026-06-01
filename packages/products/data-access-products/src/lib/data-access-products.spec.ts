@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from 'vitest';
-import { getProducts, getProductById, Product } from './data-access-products';
+import { getProducts, getProductById, getTitle, Product } from './data-access-products';
 
 const mockProducts: Product[] = [
   {
@@ -87,6 +87,28 @@ describe('Products Data Access Layer', () => {
       await expect(getProductById(1)).rejects.toThrow(
         'Failed to fetch product'
       );
+    });
+  });
+
+  describe('getTitle', () => {
+    it('should fetch and return title string', async () => {
+      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+        ok: true,
+        json: () => Promise.resolve({ title: 'PolyShopping' }),
+      } as Response);
+
+      const result = await getTitle();
+      expect(result).toBe('PolyShopping');
+      expect(fetch).toHaveBeenCalledWith(expect.stringContaining('/api/title'));
+    });
+
+    it('should throw error on failed fetch', async () => {
+      vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+        ok: false,
+        status: 500,
+      } as Response);
+
+      await expect(getTitle()).rejects.toThrow('Failed to fetch title');
     });
   });
 });
